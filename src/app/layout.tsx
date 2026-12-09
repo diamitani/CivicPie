@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Analytics />
         <SpeedInsights />
-              <script defer src="https://command-center-artispreneur2.vercel.app/beacon.js" data-site="civicpie"></script>
+              <script defer src="https://diamitani-ops.vercel.app/beacon.js" data-site="civicpie"></script>
     </body>
     </html>
   );
