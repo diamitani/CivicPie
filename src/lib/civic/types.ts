@@ -27,6 +27,8 @@ export interface Official {
   email: string | null;
   photo_url: string | null;
   contacts: ContactPoint[];
+  website?: string | null;
+  office_address?: string | null;
   source: string;
   // City-sweep extras (seed mode): where the data came from and how sure we are.
   phone?: string | null;

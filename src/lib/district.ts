@@ -81,6 +81,10 @@ export async function loadDistrictPageData(
         party: o.party || undefined,
         contact: {
           email: o.email || undefined,
+          phone: o.phone || undefined,
+          website: o.website || o.source_url || undefined,
+          office: o.office_address || undefined,
+          source: o.source_url || undefined,
         },
       }));
       // Curated extras (events, agencies, civicGroups, quickStats) exist
@@ -282,7 +286,9 @@ async function loadSweptCity(id: string): Promise<DistrictPageData | null> {
     contact: {
       email: o.email || null,
       phone: o.phone || null,
-      website: o.source_url || null, // links to the official city page it came from
+      website: o.website || o.source_url || null,
+      office: o.office_address || null,
+      source: o.source_url || null, // the official page it came from
     },
   }));
   const pop = typeof refs.population === 'number' ? refs.population : 0;

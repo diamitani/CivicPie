@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getWards, wardPage } from '@/lib/civic/wards';
 import FindYourReps from '@/components/FindYourReps';
 import { GOVSERV_URL, SiteFooter, SiteHeader } from '@/components/front/Chrome';
 import { STATES, Row, fmt, fmtDate, getDemographics, getStats } from '@/lib/civic/open';
@@ -32,7 +33,7 @@ export default async function FrontPage({ state, place, params }: Props) {
   const where = place ? `${place}, ${state}` : stateName || 'the United States';
   const base = state ? `/local/${state.toLowerCase()}${place ? `/${toSlug(place)}` : ''}` : '/';
   const num = (k: string) => Math.min(Math.max(parseInt(one(params[k])) || 1, 1), 1500);
-  const pages = { m: num('m'), b: num('b'), o: num('o'), s: num('s'), l: num('l'), d: num('d') };
+  const pages = { m: num('m'), b: num('b'), o: num('o'), s: num('s'), l: num('l'), d: num('d'), w: num('w') };
   const cats = serviceCategories();
   const cat = cats.includes(one(params.cat)) ? one(params.cat) : '';
 
@@ -61,11 +62,14 @@ export default async function FrontPage({ state, place, params }: Props) {
   const lines: Paged<Line> = lineRows.total
     ? { ...lineRows, rows: lineRows.rows.map((r: Row) => ({ id: String(r.id), label: r.label, phone: r.phone, url: r.url || r.source_url, where: join(r.locality, r.state), kind: r.kind })) }
     : pageSlice(registryLines(state, place), pages.l);
+  const wards = state === 'IL' && place?.toLowerCase() === 'chicago' ? await getWards() : [];
+  const myWard = wards.find((w) => w.ward === one(params.ward));
+  const wardList = pageSlice(myWard ? [myWard, ...wards.filter((w) => w !== myWard)] : wards, num('w'));
   const counts = state ? stats?.states[state] : stats?.totals;
 
   const href = (o: Record<string, string | number>) => {
     const p = new URLSearchParams();
-    for (const [k, v] of Object.entries({ ...pages, cat, ...o })) if (v && v !== 1) p.set(k, String(v));
+    for (const [k, v] of Object.entries({ ...pages, cat, ward: myWard?.ward || '', ...o })) if (v && v !== 1) p.set(k, String(v));
     return `${base}${p.size ? `?${p}` : ''}`;
   };
   const dataHref = (dataset: string, q = place || '') =>
@@ -101,7 +105,7 @@ export default async function FrontPage({ state, place, params }: Props) {
   const section = 'py-9 scroll-mt-24';
 
   const jump = [
-    ['meetings', 'Meetings'], ['bills', 'Bills'], ['officials', 'Officials'], ['help', '311 & support'],
+    ['meetings', 'Meetings'], ['bills', 'Bills'], ...(wards.length ? [['council', 'City Council']] : []), ['officials', 'Officials'], ['help', '311 & support'],
     ['services', 'Services'], ...(place ? [['people', 'Who lives here']] : []), ['states', 'Browse states'],
   ];
 
@@ -203,6 +207,28 @@ export default async function FrontPage({ state, place, params }: Props) {
           {pager('b', 'bills', billList)}
         </section>
 
+        {wards.length > 0 && (
+          <section id="council" className={section}>
+            {head('City Council', myWard ? `Your alderperson: Ward ${myWard.ward}` : 'All 50 wards', myWard ? 'Matched from your ZIP code, which can cross ward lines. Enter a street address below to be sure.' : 'Office contacts from the City of Chicago’s open data.', ['/coverage', 'Find your ward by address'])}
+            <div className={grid}>
+              {wardList.rows.map((w) => (
+                <article key={w.ward} className={`${card} ${w === myWard ? 'border-red' : ''}`}>
+                  <span className={tag}>Ward {w.ward}</span>
+                  <h3 className={title}>{w.name}</h3>
+                  <p className={meta}>{w.address}</p>
+                  {w.phone && <a className={meta} href={`tel:${w.phone.replace(/[^\d+]/g, '')}`}>{w.phone}</a>}
+                  {w.email && <a className={`${meta} break-all`} href={`mailto:${w.email}`}>{w.email}</a>}
+                  <div className="flex flex-wrap gap-x-4 mt-auto">
+                    {w.website && <Ext href={w.website}>Ward website</Ext>}
+                    <Ext href={wardPage(w.ward)}>City ward page</Ext>
+                  </div>
+                </article>
+              ))}
+            </div>
+            {pager('w', 'council', wardList)}
+          </section>
+        )}
+
         <section id="officials" className={section}>
           {head('Your officials', state ? `Who represents ${place || stateName}` : 'Find who represents you', state ? 'Names, offices and official contacts.' : 'Enter an address or ZIP to see who holds office for you.', state ? [dataHref('officials'), 'All officials'] : undefined)}
           {!officials ? (
@@ -215,7 +241,10 @@ export default async function FrontPage({ state, place, params }: Props) {
                   <h3 className={title}>{r.name}</h3>
                   <p className={meta}>{join(r.locality, r.state, r.party)}</p>
                   <p className={meta}>{join(r.phone, r.email)}</p>
-                  {(r.website || r.source_url) && <Ext href={r.website || r.source_url}>{r.website ? 'Website' : 'Source'}</Ext>}
+                  <div className="flex flex-wrap gap-x-4 mt-auto">
+                    {r.website && <Ext href={r.website}>Website</Ext>}
+                    {r.source_url && r.source_url !== r.website && <Ext href={r.source_url}>Official source</Ext>}
+                  </div>
                 </article>
               ))}
             </div>
@@ -267,14 +296,23 @@ export default async function FrontPage({ state, place, params }: Props) {
           </div>
           {services.rows.length ? (
             <div className={grid}>
-              {services.rows.map((s) => (
-                <Link key={s.id} href={`/services/${encodeURIComponent(s.id)}`} className={`${card} hover:border-navy`}>
-                  <span className={tag}>{s.category}</span>
-                  <h3 className={title}>{s.name}</h3>
-                  <p className={meta}>{join(s.agency, s.scope.level === 'federal' ? 'Federal' : s.scope.city || s.scope.county || STATES[s.scope.state] || s.scope.state)}</p>
-                  <p className={`${meta} line-clamp-2`}>{s.description}</p>
-                </Link>
-              ))}
+              {services.rows.map((s) => {
+                const phone = s.contacts.find((c) => c.kind === 'phone')?.value;
+                const apply = s.applyLinks[0]?.url || s.sources[0];
+                return (
+                  <article key={s.id} className={card}>
+                    <span className={tag}>{s.category}</span>
+                    <h3 className={title}><Link href={`/services/${encodeURIComponent(s.id)}`} className="hover:underline">{s.name}</Link></h3>
+                    <p className={meta}>{join(s.agency, s.scope.level === 'federal' ? 'Federal' : s.scope.city || s.scope.county || STATES[s.scope.state] || s.scope.state)}</p>
+                    <p className={`${meta} line-clamp-2`}>{s.description}</p>
+                    {phone && <p className={meta}>{phone}</p>}
+                    <div className="flex flex-wrap gap-x-4 mt-auto">
+                      {apply && <Ext href={apply}>Official page</Ext>}
+                      <Link href={`/services/${encodeURIComponent(s.id)}`} className="font-body text-xs font-semibold text-red pt-2">Full details →</Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           ) : empty('No services in this category here yet.')}
           {pager('s', 'services', services)}

@@ -5,6 +5,10 @@ import ContentShell, { ContentSection, P, PageLink } from '@/components/ContentS
 import { SearchRow, Badge, partyBadgeVariant } from '@/components/ui';
 
 interface OfficialHit {
+  phone?: string | null;
+  website?: string | null;
+  office_address?: string | null;
+  source_url?: string | null;
   id: string;
   name: string;
   office_title?: string;
@@ -85,14 +89,13 @@ export default function OfficialsPage() {
                     {o.party && <Badge variant={partyBadgeVariant(o.party)}>{o.party}</Badge>}
                   </div>
                 </div>
-                {o.email && (
-                  <a
-                    href={`mailto:${o.email}`}
-                    className="font-body text-[13px] text-white/60 hover:text-white transition-colors"
-                  >
-                    {o.email}
-                  </a>
-                )}
+                <div className="font-body text-[13px] text-white/65 flex flex-col items-end gap-1 break-all">
+                  {o.phone && <a href={`tel:${String(o.phone).replace(/[^\d+]/g, '')}`} className="hover:text-white">{o.phone}</a>}
+                  {o.email && <a href={`mailto:${o.email}`} className="hover:text-white">{o.email}</a>}
+                  {o.office_address && <span>{o.office_address}</span>}
+                  {o.website && <a href={o.website} target="_blank" rel="noreferrer" className="text-gold">Website ↗</a>}
+                  {o.source_url && <a href={o.source_url} target="_blank" rel="noreferrer" className="text-gold">Official source ↗</a>}
+                </div>
               </div>
             </div>
           ))}

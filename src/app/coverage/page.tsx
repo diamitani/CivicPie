@@ -34,11 +34,20 @@ function wardHref(district_id: string | null | undefined): string | null {
 }
 
 function OfficialRowView({ o }: { o: any }) {
+  const site = o.website || null;
+  const source = o.source_url || null;
+  const link = 'font-semibold text-gold hover:underline';
   return (
-    <OfficialRow
-      name={o.name}
-      meta={[o.office_title, o.party].filter(Boolean).join(' · ')}
-    />
+    <div>
+      <OfficialRow name={o.name} meta={[o.office_title, o.party].filter(Boolean).join(' · ')} />
+      <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-2 font-body text-xs text-white/65 break-all">
+        {o.phone && <a href={`tel:${String(o.phone).replace(/[^\d+]/g, '')}`}>{o.phone}</a>}
+        {o.email && <a href={`mailto:${o.email}`}>{o.email}</a>}
+        {o.office_address && <span>{o.office_address}</span>}
+        {site && <a className={link} href={site} target="_blank" rel="noreferrer">Website ↗</a>}
+        {source && <a className={link} href={source} target="_blank" rel="noreferrer">Official source ↗</a>}
+      </div>
+    </div>
   );
 }
 
@@ -102,7 +111,7 @@ function CoverageInner() {
               <h1 className="font-display text-3xl font-black text-white tracking-[-1px] mb-2">
                 {body.district_label || wardLabel(body.district_id)}
               </h1>
-              <p className="font-body text-sm text-white/50 mb-6">{body.address}</p>
+              <p className="font-body text-sm text-white/50 mb-6">{body.address}{/\b\d{5}\b/.test(q) && q.length <= 10 ? ' · A ZIP code can cross ward lines, so enter your street address to be sure.' : ''}</p>
               <div className="font-display text-[11px] font-bold tracking-[2px] uppercase text-white/40 mb-3">
                 Your representatives
               </div>
