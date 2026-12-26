@@ -133,6 +133,17 @@ export default function ServicesDirectory() {
       title="Services"
       intro="Search thousands of verified government services — DMV, benefits, licensing, records, 311 and more. Every listing links out to the official government page where the request actually gets filed."
     >
+      <ContentSection heading="Government services portal">
+        <P>
+          Want help working out what you qualify for, or a place to track applications and deadlines? Open{' '}
+          <a href="https://gov.longlivemonarch.com" target="_blank" rel="noopener noreferrer" className="text-gold">GovServ ↗</a>.
+          You can also browse the <Link href="/data?dataset=programs" className="text-gold">assistance programs database</Link>, or go
+          straight to <a href="https://www.usa.gov/benefits" target="_blank" rel="noopener noreferrer" className="text-gold">USA.gov benefits ↗</a>,{' '}
+          <a href="https://www.usa.gov/state-governments" target="_blank" rel="noopener noreferrer" className="text-gold">state governments ↗</a> and{' '}
+          <a href="https://www.usa.gov/local-governments" target="_blank" rel="noopener noreferrer" className="text-gold">local governments ↗</a>.
+        </P>
+      </ContentSection>
+
       <ContentSection heading="Find a service">
         <div className="mb-6">
           <SearchRow

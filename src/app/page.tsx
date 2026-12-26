@@ -1,9 +1,5 @@
-import HomeClient from './HomeClient';
-import { getStats } from '@/lib/civic/open';
+import FrontPage, { type Params } from '@/components/front/FrontPage';
 
-export const revalidate = 3600;
-
-export default async function Page() {
-  const stats = await getStats();
-  return <HomeClient totals={stats?.totals ?? null} />;
+export default async function Page({ searchParams }: { searchParams: Promise<Params> }) {
+  return <FrontPage params={await searchParams} />;
 }
