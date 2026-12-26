@@ -21,8 +21,6 @@ interface MeetingItem {
   sub: string;
 }
 
-const ELECTION_DAY = new Date('2026-11-03T00:00:00');
-
 export default function DashboardPage() {
   const router = useRouter();
   const pathname = usePathname();
@@ -30,6 +28,15 @@ export default function DashboardPage() {
   const [district, setDistrict] = useState<DistrictInfo | null>(null);
   const [meetings, setMeetings] = useState<MeetingItem[] | null>(null);
   const [meetingsTotal, setMeetingsTotal] = useState<number | null>(null);
+  const [nextElection, setNextElection] = useState<{ election_date: string; name: string } | null>(null);
+
+  useEffect(() => {
+    const st = district?.href?.startsWith('/state/illinois') || user?.ward ? 'IL' : '';
+    fetch(`/api/elections${st ? `?state=${st}` : ''}`)
+      .then((r) => r.json())
+      .then((b) => setNextElection((b.data || []).find((e: { scope: string }) => e.scope !== 'special') || null))
+      .catch(() => setNextElection(null));
+  }, [district, user]);
 
   useEffect(() => {
     async function init() {
@@ -111,10 +118,8 @@ export default function DashboardPage() {
 
   if (!user) return null;
 
-  const daysToElection = Math.max(
-    0,
-    Math.ceil((ELECTION_DAY.getTime() - Date.now()) / 86400000)
-  );
+  const nextDate = nextElection ? new Date(`${nextElection.election_date}T00:00:00`) : null;
+  const daysToElection = nextDate ? Math.max(0, Math.ceil((nextDate.getTime() - Date.now()) / 86400000)) : '—';
   // The user's place, from their resolved district — never a hardcoded city.
   const districtLabel =
     district?.label || user.districtLabel || null;
@@ -127,13 +132,15 @@ export default function DashboardPage() {
     { label: 'Days to Election Day', value: String(daysToElection), color: 'var(--cp-red)' },
     { label: 'Upcoming Meetings', value: meetingsTotal != null ? String(meetingsTotal) : '—', color: 'var(--cp-navy)' },
     { label: 'Your Officials', value: district ? String(district.officials.length ? district.officials.length + '+' : '0') : '—', color: 'var(--cp-gold-dim)' },
-    { label: 'Election Day', value: 'Nov 3', color: 'var(--cp-navy)' },
+    { label: 'Next election', value: nextDate ? nextDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—', color: 'var(--cp-navy)' },
   ];
 
   const events: { d: string; m: string; t: string; s: string }[] =
     meetings && meetings.length
       ? meetings.map((mt) => ({ d: mt.day, m: mt.mon, t: mt.title, s: mt.sub }))
-      : [{ d: '03', m: 'NOV', t: 'General Election Day', s: 'Tuesday, November 3, 2026 · Polls open morning to evening' }];
+      : nextElection && nextDate
+      ? [{ d: String(nextDate.getDate()).padStart(2, '0'), m: nextDate.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(), t: nextElection.name, s: nextDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) }]
+      : [];
 
   const quickActions = [
     { icon: '🗳️', t: 'Check Voter Registration', d: 'Verify your status in 30 seconds', href: 'https://www.vote.gov' },
