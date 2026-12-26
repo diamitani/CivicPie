@@ -21,7 +21,8 @@ interface MeetingItem {
   sub: string;
 }
 
-const ELECTION_DAY = new Date('2026-11-03T00:00:00');
+// Chicago's municipal election, per the Chicago Board of Elections.
+const ELECTION_DAY = new Date('2027-02-23T00:00:00');
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -124,16 +125,16 @@ export default function DashboardPage() {
     : districtLabel || (user.zipCode ? `ZIP ${user.zipCode}` : 'Your district');
 
   const metrics = [
-    { label: 'Days to Election Day', value: String(daysToElection), color: 'var(--cp-red)' },
+    { label: 'Days to Chicago Election', value: String(daysToElection), color: 'var(--cp-red)' },
     { label: 'Upcoming Meetings', value: meetingsTotal != null ? String(meetingsTotal) : '—', color: 'var(--cp-navy)' },
     { label: 'Your Officials', value: district ? String(district.officials.length ? district.officials.length + '+' : '0') : '—', color: 'var(--cp-gold-dim)' },
-    { label: 'Election Day', value: 'Nov 3', color: 'var(--cp-navy)' },
+    { label: 'Chicago Election Day', value: 'Feb 23', color: 'var(--cp-navy)' },
   ];
 
   const events: { d: string; m: string; t: string; s: string }[] =
     meetings && meetings.length
       ? meetings.map((mt) => ({ d: mt.day, m: mt.mon, t: mt.title, s: mt.sub }))
-      : [{ d: '03', m: 'NOV', t: 'General Election Day', s: 'Tuesday, November 3, 2026 · Polls open morning to evening' }];
+      : [{ d: '23', m: 'FEB', t: 'Chicago Municipal Election', s: 'Tuesday, February 23, 2027 · 6 AM to 7 PM' }];
 
   const quickActions = [
     { icon: '🗳️', t: 'Check Voter Registration', d: 'Verify your status in 30 seconds', href: 'https://www.vote.gov' },

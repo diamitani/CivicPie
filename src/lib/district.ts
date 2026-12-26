@@ -104,7 +104,7 @@ export async function loadDistrictPageData(
         officials: is48 ? wd?.officials || liveOfficials : liveOfficials,
         events: is48 ? wd?.events || [] : [],
         elections: [
-          { name: '2026 General Election', election_type: 'General', schedule: 'Nov 3, 2026', next_date: 'Nov 3, 2026', level: 'all' },
+          { name: '2027 Chicago Municipal Election', election_type: 'Municipal', schedule: 'Feb 23, 2027', next_date: 'Feb 23, 2027', level: 'city' },
         ],
         agencies: is48 ? wd?.agencies || [] : [],
         grants: [
@@ -233,7 +233,6 @@ export async function loadDistrictPageData(
         officials: [],
         events: [],
         elections: [
-          { name: '2026 Midterm Elections', election_type: 'Midterm', schedule: 'Nov 3, 2026', next_date: 'Nov 3, 2026', level: 'federal' },
           { name: '2028 Presidential Election', election_type: 'Presidential', schedule: 'Nov 7, 2028', next_date: 'Nov 7, 2028', level: 'federal' },
         ],
         agencies: [],
