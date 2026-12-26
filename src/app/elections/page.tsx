@@ -61,58 +61,26 @@ export default function ElectionsPage() {
     <ContentShell
       eyebrow="Civic life"
       title="Elections"
-      intro="CivicPie is strictly nonpartisan: we show you when elections happen and how to participate — never who to vote for, and never partisan framing. Dates below are the next scheduled general elections."
+      intro="CivicPie is strictly nonpartisan: we show you when elections happen and how to participate — never who to vote for, and never partisan framing."
     >
       <ContentSection heading="Upcoming elections">
         <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-6 space-y-4">
           <div>
-            <div className="font-display text-[11px] font-bold tracking-[2px] uppercase text-gold mb-1">
-              Federal general election
-            </div>
-            <div className="font-display text-2xl font-black text-white">Tuesday, November 3, 2026</div>
+            <div className="font-display text-[11px] font-bold tracking-[2px] uppercase text-gold mb-1">Chicago municipal election</div>
+            <div className="font-display text-2xl font-black text-white">Tuesday, February 23, 2027</div>
             <p className="font-body text-[14px] text-white/55 mt-2">
-              U.S. House of Representatives, one-third of the U.S. Senate, plus state and local
-              offices depending on where you live. Illinois and Iowa both hold their general
-              elections on this date.
+              Mayor, City Clerk, City Treasurer, all 50 alderpersons and police district councils. See the{' '}
+              <a href="https://chicagoelections.gov/offices-ballot" className="text-gold hover:text-gold-light" target="_blank" rel="noopener noreferrer">Chicago Board of Elections ↗</a>.
             </p>
           </div>
-        </div>
-        <P>
-          Municipal election calendars vary by city. Chicago's next municipal election cycle and
-          North Liberty's city elections follow their own schedules — check your state or local
-          election authority for the exact dates and what's on your ballot.
-        </P>
-      </ContentSection>
-
-      <ContentSection heading="Key dates — Illinois & Iowa">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-6">
-            <div className="font-display text-[11px] font-bold tracking-[2px] uppercase text-gold mb-3">
-              Illinois
-            </div>
-            <ul className="space-y-2 font-body text-[14px] text-white/70">
-              <li><strong className="text-white">Early voting:</strong> Sep 24 – Nov 2</li>
-              <li><strong className="text-white">Online registration:</strong> closed Oct 18 — but grace-period registration and voting in person runs through Election Day</li>
-              <li><strong className="text-white">Mail ballot:</strong> request by Oct 29; postmark by Nov 3</li>
-              <li><strong className="text-white">Election Day:</strong> Tue Nov 3, polls 6 AM – 7 PM</li>
-            </ul>
-          </div>
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-6">
-            <div className="font-display text-[11px] font-bold tracking-[2px] uppercase text-gold mb-3">
-              Iowa
-            </div>
-            <ul className="space-y-2 font-body text-[14px] text-white/70">
-              <li><strong className="text-white">In-person absentee voting:</strong> Oct 14 – Nov 2 at your county auditor</li>
-              <li><strong className="text-white">Pre-registration:</strong> closed Oct 19 — you can still register at your polling place on Election Day with photo ID and proof of residence</li>
-              <li><strong className="text-white">Absentee ballots:</strong> must be received by 8 PM on Nov 3</li>
-              <li><strong className="text-white">Election Day:</strong> Tue Nov 3, polls 7 AM – 8 PM</li>
-            </ul>
+          <div>
+            <div className="font-display text-[11px] font-bold tracking-[2px] uppercase text-gold mb-1">Next federal general election</div>
+            <div className="font-display text-2xl font-black text-white">Tuesday, November 7, 2028</div>
           </div>
         </div>
         <P>
-          Dates verified against the Illinois State Board of Elections and Iowa Secretary of
-          State calendars for the November 3, 2026 general election. Your local election
-          authority is always the final word for your precinct.
+          The November 3, 2026 general election is over. Local election calendars vary, so check your state or local
+          election authority for your dates and what is on your ballot.
         </P>
       </ContentSection>
 
