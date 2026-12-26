@@ -1,14 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { MetadataRoute } from 'next';
+import { STATES } from '@/lib/civic/open';
 
 const BASE_URL = 'https://civicpie.com';
+const STATE_CODES = Object.keys(STATES).map((c) => c.toLowerCase());
 
 // Core routes plus every real district page (wards, cities, states,
 // county, federal). District URLs are derived from the same data the site
 // serves, so the sitemap can never list a page that doesn't exist.
 const coreRoutes: { path: string; changeFrequency: 'daily' | 'weekly' | 'monthly'; priority: number }[] = [
   { path: '/', changeFrequency: 'daily', priority: 1 },
+  { path: '/data', changeFrequency: 'weekly', priority: 0.9 },
+  ...STATE_CODES.map((c) => ({ path: `/data/${c}`, changeFrequency: 'weekly' as const, priority: 0.6 })),
   { path: '/coverage', changeFrequency: 'daily', priority: 0.9 },
   { path: '/about', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/explore', changeFrequency: 'daily', priority: 0.8 },

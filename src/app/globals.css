@@ -404,3 +404,8 @@
   .bg-navy { background: var(--cp-navy); }
   .bg-cream { background: var(--cp-cream); }
 }
+
+/* Brand fills used by buttons; these class names had no definition. */
+.bg-red { background-color: var(--cp-red); }
+.hover\:bg-red-hover:hover { background-color: var(--cp-red-hover); }
+.border-red { border-color: var(--cp-red); }
