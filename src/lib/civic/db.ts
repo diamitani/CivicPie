@@ -174,6 +174,8 @@ function seedOfficials(): Official[] {
     const officeId = r.office_id || r.office || 'unknown';
     const name = r.name || r.full_name || 'Unknown';
     const key = r.source_key || `seed-official-${i}`;
+    const contacts = contactsFor(seed, key);
+    const pick = (kind: string) => contacts.find((c) => c.kind === kind)?.value || null;
     return {
       id: `seed-${i}`,
       name,
@@ -185,13 +187,15 @@ function seedOfficials(): Official[] {
       term_start: r.term_start || null,
       term_end: r.term_end || null,
       incumbent: !!(r.incumbent ?? r.is_incumbent),
-      email: r.email || null,
+      email: r.email || pick('email'),
       photo_url: r.photo_url || r.external_ids?.photo_url || null,
-      contacts: contactsFor(seed, key),
+      contacts,
+      website: pick('website'),
+      office_address: pick('address'),
       source: r.source || 'seed',
-      phone: r.external_ids?.phone || null,
+      phone: r.external_ids?.phone || pick('phone'),
       seat: r.external_ids?.seat || null,
-      source_url: r.external_ids?.source_url || null,
+      source_url: r.external_ids?.source_url || (officeId === 'chi-alderman' ? 'https://data.cityofchicago.org/d/htai-wnw4' : null),
       confidence: r.external_ids?.confidence || null,
     };
   });

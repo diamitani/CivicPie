@@ -13,6 +13,7 @@ interface RepResult {
   party?: string;
   district: string;
   photo?: string;
+  source?: string;
   contact: {
     phone?: string;
     email?: string;
@@ -49,13 +50,16 @@ function normLevel(lvl: string): string {
 function toRep(o: any, fallbackDistrict: string): RepResult {
   const contact: RepResult['contact'] = {};
   for (const c of o.contacts || []) {
-    if (c.type === 'email' && !contact.email) contact.email = c.value;
-    else if (c.type === 'phone' && !contact.phone) contact.phone = c.value;
-    else if ((c.type === 'website' || c.type === 'url') && !contact.website) contact.website = c.value;
+    const kind = c.kind || c.type;
+    if (kind === 'email' && !contact.email) contact.email = c.value;
+    else if (kind === 'phone' && !contact.phone) contact.phone = c.value;
+    else if ((kind === 'website' || kind === 'url') && !contact.website) contact.website = c.value;
+    else if (kind === 'address' && !contact.office) contact.office = c.value;
   }
   if (o.email && !contact.email) contact.email = o.email;
   if (o.phone && !contact.phone) contact.phone = o.phone;
   if (o.website && !contact.website) contact.website = o.website;
+  if (o.office_address && !contact.office) contact.office = o.office_address;
   return {
     id: o.id || `${o.name || 'rep'}`,
     name: o.name || 'Unknown',
@@ -65,6 +69,7 @@ function toRep(o: any, fallbackDistrict: string): RepResult {
     district: fallbackDistrict,
     photo: o.photo_url || undefined,
     contact,
+    source: o.source_url || undefined,
     bio: o.bio,
   };
 }
@@ -138,6 +143,7 @@ export default function FindYourReps() {
     setSelectedRep(null);
     const res = await lookupReps(q);
     setResults(res);
+    setSelected(res.length === 1 ? res[0] : null);
     setLoading(false);
   };
 
@@ -264,6 +270,10 @@ function DistrictDetail({ result, onSelectRep, onBack }: {
         ← Back to results
       </button>
 
+      {result.district.type === 'Ward' && /^\D*\d{5}\D*$/.test(result.district.description) && (
+        <p className="text-sm text-[#6B7280] mb-3">A ZIP code can cross ward lines. Enter your street address to be sure this is your ward.</p>
+      )}
+
       {/* District header */}
       <div className="bg-white rounded-2xl border border-[#E8E8E6] p-6 mb-6">
         <div className="flex items-start justify-between">
@@ -290,23 +300,19 @@ function DistrictDetail({ result, onSelectRep, onBack }: {
             <h3 className="font-display text-[11px] font-bold tracking-[2px] uppercase text-[#6B7280] mb-3">{level} Officials</h3>
             <div className="grid sm:grid-cols-2 gap-3">
               {offs.map(rep => (
-                <button
-                  key={rep.id}
-                  onClick={() => onSelectRep(rep)}
-                  className="text-left bg-white rounded-xl border border-[#E8E8E6] p-4 hover:border-[#001B3D] hover:shadow-sm transition-all group"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-[#001B3D]/5 flex items-center justify-center flex-shrink-0">
-                      <Users className="w-5 h-5 text-[#001B3D]" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="font-display font-bold text-sm text-[#001B3D]">{rep.name}</h4>
-                      <p className="text-xs text-[#C41230] font-medium">{rep.title}</p>
-                      {rep.party && <p className="text-[10px] text-[#9BA3AF] mt-0.5">{rep.party}</p>}
-                    </div>
-                    <span className="text-[#9BA3AF] group-hover:text-[#C41230] transition-colors">→</span>
+                <article key={rep.id} className="bg-white rounded-xl border border-[#E8E8E6] p-4 min-w-0 text-left break-words">
+                  <button type="button" onClick={() => onSelectRep(rep)} className="font-display font-bold text-sm text-[#001B3D] hover:underline text-left">{rep.name}</button>
+                  <p className="text-xs text-[#C41230] font-medium">{rep.title}{rep.party ? ` · ${rep.party}` : ''}</p>
+                  <div className="mt-2 space-y-1 text-xs text-[#374151]">
+                    {rep.contact.phone && <a className="block hover:underline" href={`tel:${rep.contact.phone.replace(/[^\d+]/g, '')}`}>{rep.contact.phone}</a>}
+                    {rep.contact.email && <a className="block hover:underline break-all" href={`mailto:${rep.contact.email}`}>{rep.contact.email}</a>}
+                    {rep.contact.office && <p>{rep.contact.office}</p>}
                   </div>
-                </button>
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[#C41230]">
+                    {rep.contact.website && <a href={rep.contact.website} target="_blank" rel="noreferrer">Website ↗</a>}
+                    {rep.source && <a href={rep.source} target="_blank" rel="noreferrer">Official source ↗</a>}
+                  </div>
+                </article>
               ))}
             </div>
           </div>

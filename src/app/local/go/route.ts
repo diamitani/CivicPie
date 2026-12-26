@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { lookupAddress } from '@/lib/civic/db';
 import { geocodeAddress } from '@/lib/civic/geo';
 import { STATES } from '@/lib/civic/open';
 import { toSlug } from '@/lib/civic/front';
@@ -13,7 +14,11 @@ export async function GET(req: NextRequest) {
   if (/^\d{5}(-\d{4})?$/.test(place)) {
     const g = await geocodeAddress(place).catch(() => null);
     const st = g?.state_abbr || '';
-    if (STATES[st]) return to(`/local/${st.toLowerCase()}${g?.city ? `/${encodeURIComponent(toSlug(g.city))}` : ''}`);
+    if (STATES[st]) {
+      // For Chicago, also say which ward the ZIP falls in.
+      const ward = g?.city === 'Chicago' ? /ward-(\d+)$/.exec((await lookupAddress(place).catch(() => null))?.district_id || '')?.[1] : '';
+      return to(`/local/${st.toLowerCase()}${g?.city ? `/${encodeURIComponent(toSlug(g.city))}` : ''}${ward ? `?ward=${ward}#council` : ''}`);
+    }
     return to('/?notfound=1');
   }
   // "Naperville, IL" typed in one box

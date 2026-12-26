@@ -4,6 +4,7 @@ import { Dataset, Row, fmt, fmtDate } from '@/lib/civic/open';
 const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <a href={href} target="_blank" rel="noopener noreferrer" className="text-gold hover:text-gold-light">{children} ↗</a>
 );
+const search = (...q: unknown[]) => `https://www.google.com/search?q=${encodeURIComponent(q.filter(Boolean).join(' '))}`;
 const join = (...p: unknown[]) => p.filter(Boolean).join(' · ');
 
 function view(d: Dataset, r: Row) {
@@ -19,11 +20,11 @@ function view(d: Dataset, r: Row) {
     };
     case 'officials': return {
       title: r.name, meta: join(r.office, r.district && `District ${r.district}`, r.locality, r.state, r.party), detail: join(r.email, r.phone),
-      link: (r.website || r.source_url) && <A href={r.website || r.source_url}>{r.website ? 'Website' : 'Source'}</A>,
+      link: <span className="flex gap-3">{r.website && <A href={r.website}>Website</A>}{r.source_url && r.source_url !== r.website && <A href={r.source_url}>Official source</A>}{!r.website && !r.source_url && <A href={search(r.name, r.office, r.locality, r.state)}>Search</A>}</span>,
     };
     case 'governments': return {
       title: r.name, meta: join(r.function || r.unit_type, r.city, r.county && `${r.county} County`, r.state),
-      detail: r.population ? `Population ${fmt(r.population)}` : '', link: r.website && <A href={r.website}>Website</A>,
+      detail: r.population ? `Population ${fmt(r.population)}` : '', link: r.website ? <A href={r.website}>Website</A> : <A href={search(r.name, r.state, 'official website')}>Search for official site</A>,
     };
     case 'directories': return {
       title: r.gov_name, meta: join(r.kind?.replace(/_/g, ' '), r.state, r.title), detail: join(r.emails, r.phone), link: <A href={r.url}>Official page</A>,
