@@ -27,9 +27,14 @@ export default function ContentShell({
               Civic<span className="text-red">Pie</span>
             </div>
           </Link>
-          <Link href="/" className="font-body text-sm text-white/50 hover:text-white transition-colors">
-            ← Back to CivicPie
-          </Link>
+          <div className="flex items-center gap-5">
+            <Link href="/data" className="font-display text-sm font-bold text-gold hover:text-gold-light">
+              Search the database →
+            </Link>
+            <Link href="/" className="font-body text-sm text-white/50 hover:text-white transition-colors">
+              ← Home
+            </Link>
+          </div>
         </div>
       </header>
 
