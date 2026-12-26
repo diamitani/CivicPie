@@ -63,3 +63,6 @@ export function fmtDate(v?: string | null) {
   if (!m) return v || '';
   return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
+
+export type Election = { state: string; election_date: string; name: string; scope: string; source_url: string; date_checked: string };
+export const getElections = (state?: string) => rpc<Election[]>('civicpie_elections', { p_state: state || null });
