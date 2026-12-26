@@ -31,6 +31,10 @@ function view(d: Dataset, r: Row) {
     case 'hearings': return { title: r.title, meta: join(r.state, r.level), detail: join(fmtDate(r.starts_at), r.status), link: null };
     case 'programs': return { title: r.title, meta: join(r.category, r.state), detail: r.phone, link: <A href={r.url}>Official page</A> };
     case 'candidates': return { title: r.name, meta: join(r.office, r.state, r.district && r.district !== '00' && `District ${r.district}`, r.party), detail: r.status, link: null };
+    case 'services': return {
+      title: r.label, meta: join(r.kind?.replace(/_/g, ' '), r.locality, r.state), detail: join(r.phone, r.email, r.hours),
+      link: (r.url || r.source_url) && <A href={r.url || r.source_url}>Official page</A>,
+    };
     case 'places': return { title: r.name, meta: join(r.type?.replace(/_/g, ' '), r.state, `GEOID ${r.geoid}`), detail: r.land_sqmi ? `${fmt(Math.round(r.land_sqmi))} sq mi` : '', link: null };
   }
 }

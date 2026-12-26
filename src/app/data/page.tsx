@@ -35,7 +35,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
       <p className="font-body text-white/60 mb-8">Bills, meetings, officials and local governments across all 50 states. Free, no account.</p>
 
       <div className="flex gap-2 overflow-x-auto pb-3 mb-5">
-        {(Object.keys(DATASETS) as Dataset[]).map((d) => (
+        {(Object.keys(DATASETS) as Dataset[]).filter((d) => d === dataset || !stats || stats.totals[d]).map((d) => (
           <Link key={d} href={href({ dataset: d, level: '', page: '', q: '' })}
             className={`shrink-0 rounded-xl border px-4 py-3 ${d === dataset ? 'bg-red border-red' : 'border-white/[0.12] hover:border-white/40'}`}>
             <div className="font-display text-lg font-black">{stats ? fmt(stats.totals[d]) : '—'}</div>
@@ -65,7 +65,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
         <>
           <div className="flex justify-between flex-wrap gap-2 font-body text-xs text-white/45 mb-3">
             <span>{result.capped ? 'More than 10,000' : fmt(result.total)} {meta.one}{state && ` in ${STATES[state]}`}{q && ` matching "${q}"`}</span>
-            {state && <Link href={`/data/${state.toLowerCase()}`} className="text-gold">{STATES[state]} overview →</Link>}
+            {state && <Link href={`/local/${state.toLowerCase()}`} className="text-gold">{STATES[state]} front page →</Link>}
           </div>
           {result.rows.length ? <Records dataset={dataset} rows={result.rows} /> : <p className="font-body text-white/60">Nothing matched. Try fewer words or another state.</p>}
           <div className="flex justify-between mt-6 font-display text-sm font-bold">

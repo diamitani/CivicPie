@@ -10,6 +10,7 @@ export const DATASETS = {
   programs: { label: 'Assistance programs', one: 'programs', hint: 'e.g. liheap, snap, housing', level: false },
   candidates: { label: '2026 federal candidates', one: 'candidates', hint: 'Name', level: false },
   places: { label: 'Districts & places', one: 'places', hint: 'Place or district name', level: false },
+  services: { label: '311 & service lines', one: 'service lines', hint: 'City or county', level: false },
 } as const;
 export type Dataset = keyof typeof DATASETS;
 export const isDataset = (v: unknown): v is Dataset => typeof v === 'string' && Object.hasOwn(DATASETS, v);
@@ -52,6 +53,9 @@ export function searchData(dataset: Dataset | 'votes', o: { state?: string; q?: 
     p_level: o.level || null, p_id: o.id ?? null, p_page: o.page || 1,
   });
 }
+
+export const getDemographics = (state: string, name: string) =>
+  rpc<Row>('civicpie_demographics', { p_state: state, p_name: name });
 
 export const fmt = (n?: number) => (n ?? 0).toLocaleString('en-US');
 export function fmtDate(v?: string | null) {
