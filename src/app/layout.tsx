@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -51,7 +52,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Analytics />
         <SpeedInsights />
               <script defer src="https://diamitani-ops.vercel.app/beacon.js" data-site="civicpie"></script>
-    </body>
+      <Script src="https://www.googletagmanager.com/gtag/js?id=G-DLHJ48DNC0" strategy="afterInteractive" />
+        <Script id="ga4" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-DLHJ48DNC0');`}</Script>
+      </body>
     </html>
   );
 }

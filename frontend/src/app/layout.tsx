@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata } from 'next'
 import { Inter, Playfair_Display } from 'next/font/google'
 import './globals.css'
@@ -29,6 +30,8 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body className="min-h-screen bg-slate-50">
         {children}
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-DLHJ48DNC0" strategy="afterInteractive" />
+        <Script id="ga4" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-DLHJ48DNC0');`}</Script>
       </body>
     </html>
   )
