@@ -48,10 +48,13 @@ async function rpc<T>(fn: string, body: object): Promise<T | null> {
 
 export const getStats = () => rpc<Stats>('civicpie_stats', {});
 export function searchData(dataset: Dataset | 'votes', o: { state?: string; q?: string; level?: string; id?: number; page?: number } = {}) {
-  return rpc<Result>('civicpie_search', {
+  const result = rpc<Result>('civicpie_search', {
     p_dataset: dataset, p_state: o.state || null, p_q: o.q || null,
     p_level: o.level || null, p_id: o.id ?? null, p_page: o.page || 1,
   });
+  // Some official calendars ship placeholder entries ("Sample Board Meeting"); never show them.
+  if (dataset !== 'meetings') return result;
+  return result.then((r) => r && { ...r, rows: r.rows.filter((m) => !/^sample\b/i.test(String(m.title || m.body || ''))) });
 }
 
 export const getDemographics = (state: string, name: string) =>

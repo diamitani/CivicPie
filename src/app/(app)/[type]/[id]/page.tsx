@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import DistrictPageClient from './DistrictPageClient';
 
 const KNOWN_DISTRICTS: { type: 'ward' | 'city' | 'county' | 'state' | 'federal'; ids: string[] }[] = [
@@ -90,6 +90,20 @@ function districtExists(type: string, id: string): boolean {
   }
 }
 
+// 'charlotte' (curated list) or 'nc-charlotte' (swept city) -> /local/nc/charlotte
+function localPath(id: string): string | null {
+  if (id === 'washington-dc') return '/local/dc/washington';
+  try {
+    const curated = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'cities.json'), 'utf8')
+    );
+    const c = curated.find((x: { id?: string }) => x?.id === id);
+    if (c?.stateAbbreviation) return `/local/${String(c.stateAbbreviation).toLowerCase()}/${id}`;
+  } catch { /* fall through to the swept-city form */ }
+  const m = id.match(/^([a-z]{2})-(.+)$/);
+  return m ? `/local/${m[1]}/${m[2]}` : null;
+}
+
 export default async function DistrictPage({
   params,
 }: {
@@ -97,5 +111,11 @@ export default async function DistrictPage({
 }) {
   const { type, id } = await params;
   if (!districtExists(type, id)) notFound();
+  // The old city pages have no data (only North Liberty does). The local pages
+  // carry each city's officials, meetings, bills and services, so send visitors there.
+  if (type === 'city' && id !== 'north-liberty') {
+    const local = localPath(id);
+    if (local) redirect(local);
+  }
   return <DistrictPageClient />;
 }
