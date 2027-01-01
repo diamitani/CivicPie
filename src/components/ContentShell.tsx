@@ -28,10 +28,10 @@ export default function ContentShell({
             </div>
           </Link>
           <div className="flex items-center gap-5">
-            <Link href="/data" className="font-display text-sm font-bold text-gold hover:text-gold-light">
-              Search the database →
+            <Link href="/data" className="font-display text-sm font-bold whitespace-nowrap text-gold hover:text-gold-light">
+              Search data →
             </Link>
-            <Link href="/" className="font-body text-sm text-white/50 hover:text-white transition-colors">
+            <Link href="/" className="hidden sm:inline font-body text-sm text-white/50 hover:text-white transition-colors">
               ← Home
             </Link>
           </div>

@@ -1,11 +1,13 @@
 'use client';
 
+import { isCognitoConfigured } from '@/lib/aws-config';
+
 import { useState } from 'react';
 import { signUp, signInWithGoogle } from '@/lib/auth';
 import Link from 'next/link';
 import { AuthCard, TextInput, FieldLabel, ErrorNotice } from '@/components/ui';
 
-export default function SignUpPage() {
+function SignUpPageForm() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -96,4 +98,18 @@ export default function SignUpPage() {
       </div>
     </AuthCard>
   );
+}
+
+export default function SignUpPage() {
+  // Without a real sign-in service, accounts would live only in this browser, so don't collect passwords.
+  if (!isCognitoConfigured()) {
+    return (
+      <AuthCard>
+        <h1 className="font-display text-2xl font-black text-navy mb-1">Accounts aren&apos;t open yet</h1>
+        <p className="font-body text-sm text-stone mb-6">Everything on CivicPie is free to use without one.</p>
+        <Link href="/" className="font-display text-sm font-bold text-red">Back to CivicPie →</Link>
+      </AuthCard>
+    );
+  }
+  return <SignUpPageForm />;
 }
