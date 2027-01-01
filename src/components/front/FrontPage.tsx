@@ -165,7 +165,7 @@ export default async function FrontPage({ state, place, params }: Props) {
         </div>
       </section>
 
-      <nav aria-label="On this page" className="sticky top-[60px] z-40 bg-gray-50/95 backdrop-blur border-b border-gray-200">
+      <nav aria-label="On this page" className="sticky top-[84px] md:top-[60px] z-40 bg-gray-50/95 backdrop-blur border-b border-gray-200">
         <div className="container-main py-2.5 flex gap-2 overflow-x-auto">
           {jump.map(([id, label]) => <a key={id} href={`#${id}`} className={chip}>{label}</a>)}
           <Link href="/data" className="shrink-0 rounded-full bg-navy text-white px-3.5 py-2 font-display text-[13px] font-bold">Full database →</Link>
