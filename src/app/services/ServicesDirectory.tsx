@@ -6,7 +6,6 @@ import ContentShell, { ContentSection, P } from '@/components/ContentShell';
 import {
   SearchRow,
   Select,
-  FieldLabel,
   Badge,
   Card,
   EmptyState,
@@ -158,7 +157,7 @@ export default function ServicesDirectory() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           <div>
-            <FieldLabel>State / territory</FieldLabel>
+            <span className="block font-body text-[12px] text-white/60 mb-1">State or territory</span>
             <Select value={state} onChange={(e) => setState(e.target.value)} aria-label="Filter by state">
               <option value="">All states & territories</option>
               {meta?.states.map((s) => (
@@ -169,7 +168,7 @@ export default function ServicesDirectory() {
             </Select>
           </div>
           <div>
-            <FieldLabel>Category</FieldLabel>
+            <span className="block font-body text-[12px] text-white/60 mb-1">Category</span>
             <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">
               <option value="">All categories</option>
               {meta?.categories.map((c) => (
@@ -219,14 +218,14 @@ export default function ServicesDirectory() {
             <div className="space-y-3">
               {results.map((s) => (
                 <Link key={s.id} href={`/services/${encodeURIComponent(s.id)}`} className="block no-underline">
-                  <Card hover className="p-5">
+                  <Card dark hover className="p-5">
                     <div className="flex items-start justify-between gap-4 flex-wrap">
                       <div className="min-w-0 flex-1">
                         <div className="font-display text-[16px] font-bold text-white">{s.name}</div>
                         <div className="font-body text-[13px] text-gold mt-0.5">{s.agency}</div>
                         <p className="font-body text-[13px] leading-relaxed text-white/60 mt-2">{s.description}</p>
                         <div className="flex items-center gap-2 flex-wrap mt-3">
-                          <Badge variant="navy">{s.category}</Badge>
+                          <Badge variant="gold">{s.category}</Badge>
                           <span className="font-body text-[12px] text-white/40">{scopeLabel(s.scope)}</span>
                           {s.cost && <span className="font-body text-[12px] text-white/40">· {s.cost}</span>}
                         </div>

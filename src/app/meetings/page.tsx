@@ -76,7 +76,7 @@ export default function MeetingsPage() {
         </div>
       </ContentSection>
 
-      <ContentSection heading="Meetings from official calendars">
+      <ContentSection heading="Upcoming Chicago meetings">
         <MeetingsList />
       </ContentSection>
 
