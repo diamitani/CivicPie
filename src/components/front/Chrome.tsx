@@ -17,7 +17,6 @@ export function SiteHeader() {
           <Link href="/meetings" className="hidden md:inline hover:text-white">Meetings</Link>
           <Link href="/officials" className="hidden md:inline hover:text-white">Officials</Link>
           <Link href="/elections" className="hidden md:inline hover:text-white">Elections</Link>
-          <Link href="/signin" className="hidden sm:inline hover:text-white">Sign in</Link>
         </nav>
       </div>
     </header>

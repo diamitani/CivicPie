@@ -1,9 +1,10 @@
 'use client';
 
+import { SiteHeader, SiteFooter } from '@/components/front/Chrome';
+
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { PieLogo } from '@/components/Logo';
 import { OfficialRow, EmptyState, Alert } from '@/components/ui';
 
 interface LookupBody {
@@ -71,14 +72,7 @@ function CoverageInner() {
 
   return (
     <div className="min-h-screen bg-navy flex flex-col">
-      <header className="px-10 py-5 flex items-center gap-3 max-w-[1200px] mx-auto w-full">
-        <Link href="/" className="flex items-center gap-3">
-          <PieLogo size={26} />
-          <div className="font-display text-2xl font-black tracking-[-0.5px] text-white leading-none">
-            Civic<span className="text-red">Pie</span>
-          </div>
-        </Link>
-      </header>
+      <SiteHeader />
 
       <main className="flex-1 flex items-start justify-center px-6 py-16">
         <div className="w-full max-w-2xl">
@@ -201,11 +195,7 @@ function CoverageInner() {
         </div>
       </main>
 
-      <footer className="px-10 py-6 text-center">
-        <p className="font-body text-xs text-white/25">
-          CivicPie · Nonpartisan · All data sourced from public government records
-        </p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
