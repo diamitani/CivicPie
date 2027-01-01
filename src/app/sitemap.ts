@@ -20,6 +20,7 @@ const coreRoutes: { path: string; changeFrequency: 'daily' | 'weekly' | 'monthly
   { path: '/elections', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/meetings', changeFrequency: 'weekly', priority: 0.6 },
   { path: '/events', changeFrequency: 'weekly', priority: 0.6 },
+  { path: '/deadlines', changeFrequency: 'daily', priority: 0.6 },
   { path: '/services', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/resources', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/privacy', changeFrequency: 'monthly', priority: 0.3 },
